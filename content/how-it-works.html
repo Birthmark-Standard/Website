@@ -30,7 +30,7 @@ extra_styles: |
         <div class="content-block" style="max-width: 900px; margin: 0 auto;">
 <figure class="bm-fig" id="bm-p1">
   <div class="bm-plot">
-<svg viewBox="-4 -4 768 348" role="img" aria-label="Three steps. You take a photo with a registered camera and keep the photo. Only a fingerprint of the file leaves the camera. The registry keeps a small record of the fingerprint, how the photo was processed and roughly when. The registry holds no copy of the photo, no name and no location.">
+<svg viewBox="-4 -4 768 348" role="img" aria-label="Three steps. You take a photo with a registered camera and keep the photo. Only a fingerprint of the image leaves the camera. The registry keeps a small record of the fingerprint, how the photo was processed and roughly when. The registry holds no copy of the photo, no name and no location.">
   <rect class="bm-f-ph-soft" x="0" y="20" width="300" height="250" rx="16"/>
   <text class="bm-lbl bm-tx-ph" x="20" y="48">YOUR SIDE</text>
   <use href="#bm-i-camera" class="bm-c-ph" x="26" y="84" width="92" height="92"/>
@@ -68,7 +68,7 @@ extra_styles: |
   <text class="bm-t15 bm-tb" x="600" y="312" text-anchor="middle"><tspan class="bm-tx-ph">3</tspan>  Registry keeps a record</text>
 </svg>
   </div>
-  <figcaption>Your photo stays with you. Only a fingerprint of the file leaves the camera. The registry holds that fingerprint, how the photo was processed and roughly when, and holds no copy of the image.</figcaption>
+  <figcaption>Your photo stays with you. Only a fingerprint of the image leaves the camera. The registry holds that fingerprint, how the photo was processed and roughly when, and holds no copy of the image.</figcaption>
 </figure>
             <ol style="padding-left: 1.5rem;">
                 <li style="margin-bottom: 0.75rem;"><strong>Take.</strong> A registered camera computes a fingerprint of the photo. The photo itself is never sent.</li>
@@ -206,12 +206,12 @@ extra_styles: |
 
         <div class="content-block">
             <h4>1. The camera fingerprints the file</h4>
-            <p>When the camera saves a photo, it computes a SHA-256 hash of the whole file: the image's fingerprint. It then builds two separate messages. The <strong>content message</strong> carries the fingerprint. The <strong>credential message</strong> carries the camera's credential, encrypted so that only its manufacturer can read it. The two are tied together only by a one-way hash that includes a secret random number, so neither message can be traced to the other. The image itself is never sent anywhere.</p>
+            <p>When the camera saves a photo, it computes a SHA-256 hash of the image data: the image's fingerprint. The metadata is outside the hash. It then builds two separate messages. The <strong>content message</strong> carries the fingerprint. The <strong>credential message</strong> carries the camera's credential, encrypted so that only its manufacturer can read it. The two are tied together only by a one-way hash that includes a secret random number, so neither message can be traced to the other. The image itself is never sent anywhere.</p>
         </div>
 
         <div class="content-block">
             <h4>2. The messages travel separately</h4>
-            <p>Each message travels through its own relays, run by different operators. Only the first relay on each path sees the camera's network address, and it can't read the message or tell which kind it is. Every message is held for a random time and padded to a common size, so messages can't be matched up by timing or size.</p>
+            <p>Each message travels through its own relays, run by different operators. Only the first relay on each path sees the camera's network address, and it can't read the message or tell which kind it is. Every message is held for a random time and padded to a size drawn from a common range. Matching messages by timing or size becomes hard.</p>
         </div>
 
         <div class="content-block">
@@ -226,12 +226,12 @@ extra_styles: |
 
         <div class="content-block">
             <h4>5. The registry writes the record</h4>
-            <p>The Birthmark Media Registry writes a record only when both content servers submit matching entries. A record for an original capture is 42 bytes: the fingerprint, a one-byte verdict describing how the image was processed, and a coarsened posting time. It names no camera, manufacturer, photographer or server. Because of the deliberate delays, a record appears minutes after capture, not instantly.</p>
+            <p>The Birthmark Media Registry writes a record only when both content servers submit matching entries. A record for an original capture is 42 bytes: the fingerprint, a one-byte verdict describing how the image was processed, and a coarsened posting time. It names no camera, manufacturer, photographer or server. Because of the deliberate delays, a record appears about 19 minutes after capture on average in simulation. The longest observed is about 40 minutes.</p>
         </div>
 
         <div class="content-block">
             <h4>6. Anyone can check</h4>
-            <p>Anyone holding a copy of the file can compute its fingerprint and look it up. No account or subscription is needed. The registry answers whether the file came from a registered device. It deliberately offers no reverse lookup, so it can't be searched to find out who took a picture.</p>
+            <p>Anyone holding a copy of the image can compute its fingerprint and look it up. No account or subscription is needed. The registry answers whether the file came from a registered device. It deliberately offers no reverse lookup, so it can't be searched to find out who took a picture.</p>
         </div>
     </div>
 </div>
@@ -240,7 +240,7 @@ extra_styles: |
     <div class="container">
         <h3>Who Can See What</h3>
         <div class="content-block">
-            <p style="margin-bottom: 1.5rem;">What each part of the system can read for one photo, even if an attacker takes full control of it. No single component holds both something that identifies the camera and the image fingerprint.</p>
+            <p style="margin-bottom: 1.5rem;">What each part of the system can read for one photo, even if an attacker takes full control of it. No single server holds both something that identifies the camera and the image fingerprint.</p>
             <div style="overflow-x: auto;">
                 <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                     <thead>
@@ -308,7 +308,7 @@ extra_styles: |
 
         <div class="content-block">
             <h4>Linking a camera to a picture</h4>
-            <p>We tested each part of the system by giving an attacker all of its keys and everything it sees. Twelve security properties are machine-checked across eleven ProVerif models. Linking a camera to a picture would take compromising the manufacturer together with the credential server, or the manufacturer together with a gatekeeper. These are run by organizations required to share no ownership, jurisdiction, administration, logs or keys, and the consortium's independence rules and audits exist to keep it that way.</p>
+            <p>We tested each part of the system by giving an attacker all of its keys and everything it sees. Twelve security properties are machine-checked across eleven ProVerif models. Linking a camera to a picture would take compromising the manufacturer together with the credential server, or the manufacturer together with a gatekeeper. A manufacturer that gave one camera a rare verdict would mark that camera's records. The paper assumes a manufacturer does not. These are run by organizations required to share no ownership, jurisdiction, administration, logs or keys, and the consortium's independence rules and audits exist to keep it that way.</p>
             <p style="margin-top: 1rem;">Even then, the system holds no images, so every attempt to link a camera to a picture has to start from a specific image already in hand. No one can browse the registry to list photographers.</p>
         </div>
 
